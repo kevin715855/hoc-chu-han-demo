@@ -189,11 +189,32 @@ kbd {
 
 .rail-note {
   margin-top: auto;
+  display: grid;
+  gap: 8px;
   padding: 0 10px;
   font-size: 0.8125rem;
   line-height: 1.45;
   color: #fff;
-  opacity: 0.92;
+}
+.rail-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.rail .rail-tools button {
+  width: auto;
+  min-height: 0;
+  padding: 0;
+  display: inline;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  border-radius: 2px;
+}
+.rail .rail-tools button:hover {
+  background: transparent;
+  text-decoration-thickness: 2px;
 }
 
 .main {
@@ -246,6 +267,14 @@ h3 {
 .stats dd {
   font-size: 1.125rem;
   font-weight: 600;
+}
+.stats .unit {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.stats .at-risk dd {
+  color: var(--vermilion-deep);
 }
 
 /* Tiến độ phiên: một dải ô giấy */
@@ -612,6 +641,67 @@ h3 {
 
 .inline-anatomy {
   display: none;
+}
+
+/* ───────── Chuỗi ngày ───────── */
+.streak {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  width: 100%;
+  padding: 16px 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.streak-count {
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+.streak-count .big {
+  font-size: 2.4375rem;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.streak-line,
+.streak-best {
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+.week {
+  display: flex;
+  gap: 8px;
+}
+.week li {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+}
+.cell-day {
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid var(--guide);
+  background: var(--sheet);
+}
+.week .done .cell-day {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.week .today .cell-day {
+  border-color: var(--vermilion);
+  border-width: 2px;
+}
+.week .today.done .cell-day {
+  background: var(--vermilion);
+}
+.week-label {
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.week .today .week-label {
+  color: var(--vermilion-deep);
+  font-weight: 600;
 }
 
 /* ───────── Tổng kết ───────── */
@@ -981,6 +1071,9 @@ button.chip {
   }
   .stats dd {
     font-size: 1rem;
+  }
+  .stats .unit {
+    display: none;
   }
   .results button {
     grid-template-columns: 72px 1fr;

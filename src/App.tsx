@@ -3,6 +3,7 @@ import { Review } from './Review';
 import { Writing } from './Writing';
 import { Lookup } from './Lookup';
 import { BrandMark, IconPen, IconSearch, IconToday } from './icons';
+import { useStreak } from './streak';
 
 type Route = 'today' | 'write' | 'lookup';
 
@@ -20,6 +21,7 @@ function fromHash(): Route {
 export function App() {
   const [route, setRoute] = useState<Route>(fromHash);
   const [writeChar, setWriteChar] = useState('家');
+  const streak = useStreak();
 
   useEffect(() => {
     const on = () => setRoute(fromHash());
@@ -56,10 +58,20 @@ export function App() {
             </li>
           ))}
         </ul>
-        <p className="rail-note">Bản demo. Dữ liệu mẫu, chưa rà soát.</p>
+        <div className="rail-note">
+          <p>Bản demo. Dữ liệu mẫu, chưa rà soát.</p>
+          <p className="rail-tools">
+            <button type="button" onClick={streak.seedDemo}>
+              Nạp chuỗi mẫu
+            </button>
+            <button type="button" onClick={streak.clear}>
+              Xóa chuỗi
+            </button>
+          </p>
+        </div>
       </nav>
       <main id="main" className="main">
-        {route === 'today' && <Review onWrite={writeFrom} />}
+        {route === 'today' && <Review onWrite={writeFrom} streak={streak} />}
         {route === 'write' && <Writing initial={writeChar} />}
         {route === 'lookup' && <Lookup onWrite={writeFrom} />}
       </main>

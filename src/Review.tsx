@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { DECK, ENTRY_BY_ID, canSpeak, speak, type Entry } from './data';
 import { CharPlate, Glyph, Plate, PartPlate } from './glyph';
 import { IconReplay, IconSpeaker } from './icons';
+import { StreakPanel } from './StreakStrip';
+import type { StreakApi } from './streak';
 
 type Rating = 'again' | 'hard' | 'good' | 'easy';
 
@@ -12,7 +14,7 @@ const RATINGS: { id: Rating; label: string; key: string }[] = [
   { id: 'easy', label: 'Dễ', key: '4' },
 ];
 
-export function Review({ onWrite }: { onWrite: (char: string) => void }) {
+export function Review({ onWrite, streak }: { onWrite: (char: string) => void; streak: StreakApi }) {
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [flipCount, setFlipCount] = useState(0);
@@ -28,11 +30,16 @@ export function Review({ onWrite }: { onWrite: (char: string) => void }) {
     setFlipCount((n) => n + 1);
   }, []);
 
-  const rate = useCallback((r: Rating) => {
-    setResults((prev) => [...prev, r]);
-    setIndex((i) => i + 1);
-    setFlipped(false);
-  }, []);
+  const { markToday } = streak;
+  const rate = useCallback(
+    (r: Rating) => {
+      setResults((prev) => [...prev, r]);
+      setIndex((i) => i + 1);
+      setFlipped(false);
+      markToday();
+    },
+    [markToday],
+  );
 
   useEffect(() => {
     if (flipped) backRef.current?.focus({ preventScroll: true });
@@ -61,7 +68,7 @@ export function Review({ onWrite }: { onWrite: (char: string) => void }) {
     setResults([]);
   };
 
-  if (done) return <Summary results={results} onRestart={restart} onWrite={onWrite} />;
+  if (done) return <Summary results={results} onRestart={restart} onWrite={onWrite} streak={streak} />;
 
   const reviewed = index;
   const freshLeft = DECK.slice(index).filter((c) => c.fresh).length;
@@ -85,6 +92,13 @@ export function Review({ onWrite }: { onWrite: (char: string) => void }) {
           <div>
             <dt>Mới</dt>
             <dd className="num">{freshLeft}</dd>
+          </div>
+          <div className={streak.count > 0 && !streak.doneToday ? 'at-risk' : undefined}>
+            <dt>Chuỗi</dt>
+            <dd className="num">
+              {streak.count}
+              <span className="unit"> ngày</span>
+            </dd>
           </div>
         </dl>
       </header>
@@ -233,10 +247,12 @@ function Summary({
   results,
   onRestart,
   onWrite,
+  streak,
 }: {
   results: Rating[];
   onRestart: () => void;
   onWrite: (c: string) => void;
+  streak: StreakApi;
 }) {
   const count = (r: Rating) => results.filter((x) => x === r).length;
   const weak = DECK.filter((_, i) => results[i] === 'again' || results[i] === 'hard');
@@ -250,6 +266,7 @@ function Summary({
         <p className="lead">
           Bạn đã ôn <span className="num">{results.length}</span> thẻ.
         </p>
+        <StreakPanel streak={streak} />
         <dl className="tally">
           {RATINGS.map((r) => (
             <div key={r.id} className={`tally-item ${r.id}`}>

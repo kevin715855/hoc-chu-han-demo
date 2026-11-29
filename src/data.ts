@@ -1,5 +1,9 @@
-// Dữ liệu mẫu cho bản demo. Chưa rà soát bởi người biết tiếng Trung.
+// Dữ liệu cho bản demo. Chưa rà soát bởi người biết tiếng Trung.
+// - AUTHORED: mục do dự án soạn (có cấu tạo chữ).
+// - vocab.json: HSK 1-3 từ một file tải miễn phí trên mạng, chưa rõ nguồn, đã chuẩn hóa và sửa vài lỗi.
 // Dữ liệu nét chữ lấy từ hanzi-writer-data (Arphic Public License, xem public/strokes/ARPHICPL.TXT).
+import vocabRaw from './vocab.json';
+import { STROKE_CHAR_LIST } from './strokeChars';
 
 export type Part = { ch: string; han: string; meaning: string; pos: string };
 export type Anatomy = { parts: [Part, Part]; tip: string };
@@ -12,11 +16,14 @@ export type Entry = {
   vi: string;
   example?: Example;
   anatomy?: Anatomy;
+  level?: number;
+  note?: string;
+  flags?: string[];
 };
 
-export const STROKE_CHARS = new Set([...'家好明休菜药己已巳土士未末']);
+export const STROKE_CHARS = new Set([...STROKE_CHAR_LIST]);
 
-export const ENTRIES: Entry[] = [
+const AUTHORED: Entry[] = [
   {
     id: '家',
     hanzi: '家',
@@ -121,7 +128,41 @@ export const ENTRIES: Entry[] = [
   { id: '蔬菜', hanzi: '蔬菜', pinyin: 'shūcài', plain: 'shucai', vi: 'rau củ' },
 ];
 
+type VocabRow = {
+  i: string;
+  h: string;
+  p: string;
+  v: string;
+  l: number;
+  n?: string;
+  x?: { z: string; p: string; t: string };
+  f?: string[];
+};
+
+const authoredHanzi = new Set(AUTHORED.map((e) => e.hanzi));
+const fileLevel = new Map<string, number>();
+for (const r of vocabRaw as { h: string; l: number }[]) if (!fileLevel.has(r.h)) fileLevel.set(r.h, r.l);
+for (const e of AUTHORED) e.level = fileLevel.get(e.hanzi);
+
+const FROM_FILE: Entry[] = (vocabRaw as VocabRow[])
+  .filter((r) => !authoredHanzi.has(r.h))
+  .map((r) => ({
+    id: r.i,
+    hanzi: r.h,
+    pinyin: r.p,
+    plain: fold(r.p).replace(/[\s'’/]/g, ''),
+    vi: r.v,
+    level: r.l,
+    note: r.n,
+    flags: r.f,
+    example: r.x ? { zh: r.x.z, py: r.x.p, vi: r.x.t } : undefined,
+  }));
+
+export const ENTRIES: Entry[] = [...AUTHORED, ...FROM_FILE];
+
 export const ENTRY_BY_ID = new Map(ENTRIES.map((e) => [e.id, e]));
+export const ENTRY_BY_HANZI = new Map<string, Entry>();
+for (const e of ENTRIES) if (!ENTRY_BY_HANZI.has(e.hanzi)) ENTRY_BY_HANZI.set(e.hanzi, e);
 
 export type Card = { id: string; fresh: boolean };
 export const DECK: Card[] = [
@@ -162,19 +203,32 @@ export const PAIRS: Pair[] = [
 export function fold(s: string): string {
   return s
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/đ/g, 'd')
     .replace(/Đ/g, 'd')
     .toLowerCase()
     .trim();
 }
 
+const SEARCH_INDEX = ENTRIES.map((e) => ({
+  e,
+  vi: fold(e.vi),
+  py: fold(e.pinyin),
+  level: e.level ? `hsk${e.level}` : '',
+}));
+
 export function search(q: string): Entry[] {
-  const f = fold(q);
+  const f = fold(q).replace(/\s+/g, '');
   if (!f) return ENTRIES;
-  return ENTRIES.filter(
-    (e) => e.hanzi.includes(q.trim()) || e.plain.includes(f) || fold(e.vi).includes(f) || fold(e.pinyin).includes(f),
-  );
+  const raw = q.trim();
+  return SEARCH_INDEX.filter(
+    (x) =>
+      x.e.hanzi.includes(raw) ||
+      x.e.plain.includes(f) ||
+      x.vi.includes(fold(q)) ||
+      x.py.replace(/\s+/g, '').includes(f) ||
+      x.level === f,
+  ).map((x) => x.e);
 }
 
 export function speak(text: string) {

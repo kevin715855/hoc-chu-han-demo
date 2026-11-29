@@ -922,7 +922,34 @@ h3 {
 }
 .row-plates {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
+  min-width: 112px;
+}
+.lvl {
+  color: var(--ink-3);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+.count {
+  padding: 4px 12px 10px;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+.more {
+  margin: 16px 12px 0;
+}
+.source-note {
+  margin: 20px 12px 0;
+  color: var(--ink-3);
+  font-size: 0.8125rem;
+  max-width: 60ch;
+}
+.flag {
+  display: grid;
+  gap: 6px;
+  font-size: 0.9375rem;
+  color: var(--vermilion-deep);
 }
 .results .py {
   font-weight: 500;
@@ -1076,10 +1103,12 @@ button.chip {
     display: none;
   }
   .results button {
-    grid-template-columns: 72px 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding: 12px;
   }
-  .results .vi {
-    grid-column: 2;
+  .row-plates {
+    min-width: 0;
   }
   .rate {
     position: sticky;

@@ -23,6 +23,11 @@ const COLOR = {
   blue: '#2a4f8f',
 };
 
+function pickerChars(group: 'sample' | 'pairs', current: string): string[] {
+  const base = group === 'sample' ? SAMPLE : PAIRS.flatMap((p) => p.chars);
+  return base.includes(current) ? base : [...base, current];
+}
+
 export function Writing({ initial }: { initial: string }) {
   const [group, setGroup] = useState<'sample' | 'pairs'>(PAIRS.some((p) => p.chars.includes(initial)) ? 'pairs' : 'sample');
   const [char, setChar] = useState(STROKE_CHARS.has(initial) ? initial : '家');
@@ -80,7 +85,7 @@ export function Writing({ initial }: { initial: string }) {
       <div className="split">
         <section className="stage" aria-label="Khung viết">
           <ul className="picker" aria-label="Chọn chữ">
-            {(group === 'sample' ? SAMPLE : PAIRS.flatMap((p) => p.chars)).map((c) => (
+            {pickerChars(group, char).map((c) => (
               <li key={c}>
                 <button type="button" aria-label={`Chữ ${c}`} aria-pressed={c === char} onClick={() => pick(c)}>
                   <CharPlate ch={c} />
